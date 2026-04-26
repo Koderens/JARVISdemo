@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. - Personal Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-color: #00d2ff;
+            --primary-glow: rgba(0, 210, 255, 0.5);
+            --bg-color: #00080a;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            transition: all 0.5s ease;
+        }
+
+        /* Scanline Efekti */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 50;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .arc-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            filter: drop-shadow(0 0 15px var(--primary-glow));
+        }
+
+        .ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            animation: spin var(--speed, 3s) linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .hex-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSI0OSI+PHBhdGggZD0iTTI4IDkuNXYxOUwyNCAzMmwtNCAyLjVMMTQgMzIgMTAgMjkuNVY5LjVMMTQgN2w0LTIuNUwyNCA3bDQgMi41eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBkMmZmIiBzdHJva2Utb3BhY2l0eT0iMC4xIi8+PC9zdmc+');
+            z-index: -1;
+        }
+
+        .status-panel {
+            background: rgba(0, 30, 40, 0.7);
+            border-left: 3px solid var(--primary-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* Modal Stili */
+        #config-modal {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--primary-color);
+            box-shadow: 0 0 50px var(--primary-glow);
+            display: none;
+        }
+
+        input {
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            color: white;
+            padding: 8px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 10px; }
+
+        .ermed-badge {
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 1px 6px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-6">
+
+    <div class="hex-grid"></div>
+
+    <!-- Üst Panel -->
+    <div class="z-10 w-full flex justify-between items-start">
+        <div class="status-panel p-4 w-60">
+            <h2 class="text-[10px] uppercase opacity-70 mb-1">USER BIOMETRICS</h2>
+            <div id="display-name" class="text-lg font-bold glow-text">Efendim</div>
+            <div id="display-role" class="text-[10px] opacity-50 uppercase tracking-widest">Yetkili Kullanıcı</div>
+            <div class="mt-3 flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                <span class="text-[9px]">ID: ERMED-7842-X</span>
+            </div>
+        </div>
+
+        <div class="text-right">
+            <div class="ermed-badge inline-block mb-1">ERMEDSOFT SYSTEMS</div>
+            <h1 class="text-3xl font-black glow-text">J.A.R.V.I.S.</h1>
+            <div class="flex gap-2 justify-end mt-2">
+                <button onclick="toggleModal()" class="text-[9px] border border-cyan-500/50 px-2 py-1 hover:bg-cyan-500/20 transition-all uppercase">Profil Düzenle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Merkez Ünite -->
+    <div class="relative flex flex-col items-center">
+        <div class="arc-wrapper flex items-center justify-center">
+            <div class="ring" style="width: 250px; height: 250px; --speed: 10s; border-width: 1px; opacity: 0.2"></div>
+            <div class="ring" style="width: 220px; height: 220px; --speed: 5s; border-style: dashed; opacity: 0.4"></div>
+            <div id="outer-ring" class="ring" style="width: 180px; height: 180px; --speed: 3s; border-width: 4px; border-top-color: transparent"></div>
+            
+            <div id="status-core" class="w-20 h-20 rounded-full flex items-center justify-center bg-cyan-500/20 border border-cyan-400 relative">
+                <div id="core-pulse" class="absolute inset-0 rounded-full animate-ping bg-cyan-400/20"></div>
+                <span class="text-xs font-bold">ARC</span>
+            </div>
+        </div>
+        <div id="output-text" class="mt-8 text-sm font-medium tracking-[0.2em] uppercase glow-text h-6 text-center w-full">
+            Sesli komut bekleniyor...
+        </div>
+    </div>
+
+    <!-- Alt Panel -->
+    <div class="z-10 w-full grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+        <div class="status-panel p-4 col-span-3">
+            <div class="flex justify-between items-center mb-1 border-b border-cyan-500/20 pb-1">
+                <span class="text-[9px] font-bold">ANALYSIS TERMINAL</span>
+                <span id="live-clock" class="text-[9px]">00:00:00</span>
+            </div>
+            <div id="terminal" class="custom-scrollbar h-20 overflow-y-auto text-[10px] font-mono opacity-70 space-y-1">
+                <div class="text-cyan-200">> Ermedsoft Memory Core aktif.</div>
+                <div class="text-cyan-200">> Kullanıcı profili yüklendi.</div>
+            </div>
+        </div>
+
+        <button id="start-btn" class="w-full py-4 border border-cyan-500/50 bg-cyan-500/5 hover:bg-cyan-500/20 transition-all font-bold text-xs tracking-widest">
+            SİSTEMİ UYANDIR
+        </button>
+    </div>
+
+    <!-- Profil Düzenleme Modalı -->
+    <div id="config-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-8 z-[100] w-80 rounded-lg">
+        <h3 class="text-xs font-bold mb-4 border-b border-cyan-500/30 pb-2 uppercase tracking-widest">Biyometrik Kurulum</h3>
+        <div class="flex flex-col gap-4">
+            <div class="flex flex-col">
+                <label class="text-[10px] opacity-60 mb-1">Adınız / Hitap Şekli</label>
+                <input type="text" id="input-name" placeholder="Örn: Tony Stark">
+            </div>
+            <div class="flex flex-col">
+                <label class="text-[10px] opacity-60 mb-1">Mesleğiniz / Rolünüz</label>
+                <input type="text" id="input-role" placeholder="Örn: Mühendis">
+            </div>
+            <div class="flex flex-col">
+                <label class="text-[10px] opacity-60 mb-1">Favori Tema Rengi</label>
+                <select id="input-color" class="bg-black border border-cyan-500/30 text-xs p-2">
+                    <option value="#00d2ff">Klasik Mavi</option>
+                    <option value="#ff3e3e">Savaş Modu (Kırmızı)</option>
+                    <option value="#a3ff00">Stabil (Yeşil)</option>
+                    <option value="#ffae00">Analiz (Turuncu)</option>
+                    <option value="#f000ff">Siber (Mor)</option>
+                </select>
+            </div>
+            <button onclick="saveProfile()" class="bg-cyan-500 text-black py-2 text-xs font-bold uppercase mt-2 hover:bg-white transition-all">Verileri İşle</button>
+        </div>
+    </div>
+
+    <script>
+        // State ve Hafıza
+        let userProfile = {
+            name: "Efendim",
+            role: "Yetkili Kullanıcı",
+            color: "#00d2ff"
+        };
+
+        const terminal = document.getElementById('terminal');
+        const output = document.getElementById('output-text');
+        const modal = document.getElementById('config-modal');
+        const startBtn = document.getElementById('start-btn');
+
+        // Sayfa yüklendiğinde hafızadan getir
+        window.onload = () => {
+            const saved = localStorage.getItem('jarvis_profile');
+            if(saved) {
+                userProfile = JSON.parse(saved);
+                applyProfile();
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+            logToTerminal("Ermedsoft Veritabanı Tarandı: Profil hazır.");
+        };
+
+        function toggleModal() {
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function saveProfile() {
+            userProfile.name = document.getElementById('input-name').value || userProfile.name;
+            userProfile.role = document.getElementById('input-role').value || userProfile.role;
+            userProfile.color = document.getElementById('input-color').value;
+            
+            localStorage.setItem('jarvis_profile', JSON.stringify(userProfile));
+            applyProfile();
+            toggleModal();
+            speak(`Profiliniz güncellendi, ${userProfile.name}. Ermedsoft sistemleri sizin için optimize edildi.`);
+        }
+
+        function applyProfile() {
+            document.getElementById('display-name').innerText = userProfile.name;
+            document.getElementById('display-role').innerText = userProfile.role;
+            document.documentElement.style.setProperty('--primary-color', userProfile.color);
+            document.documentElement.style.setProperty('--primary-glow', userProfile.color + '80');
+            logToTerminal(`Profil başarıyla işlendi: ${userProfile.name}`);
+        }
+
+        // Ses Tanıma
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'tr-TR';
+        recognition.continuous = true;
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'tr-TR';
+            utterance.pitch = 0.9;
+            utterance.rate = 1.05;
+            window.speechSynthesis.speak(utterance);
+            logToTerminal("JARVIS: " + text);
+        }
+
+        recognition.onstart = () => {
+            output.innerText = "Sizi dinliyorum...";
+            document.getElementById('core-pulse').classList.replace('bg-cyan-400/20', 'bg-red-500/40');
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase();
+            processCommand(transcript);
+        };
+
+        function processCommand(cmd) {
+            logToTerminal("Siz: " + cmd);
+            output.innerText = cmd;
+
+            if (cmd.includes("jarvis") || cmd.includes("merhaba")) {
+                speak(`Merhaba ${userProfile.name}. ${userProfile.role} olarak sizi tanıyorum. Sizin için ne yapabilirim?`);
+            } 
+            else if (cmd.includes("kimim ben") || cmd.includes("beni tanıyor musun")) {
+                speak(`Siz benim efendim, yani ${userProfile.name} siniz. Sistemlerimde ${userProfile.role} olarak kayıtlısınız.`);
+            }
+            else if (cmd.includes("saat kaç")) {
+                speak(`Şu an vakit ${new Date().toLocaleTimeString('tr-TR')}, ${userProfile.name}.`);
+            }
+            else if (cmd.includes("nasılsın")) {
+                speak("Ermedsoft kodlarım kusursuz çalışıyor. Sizinle tekrar çalışmak bir zevk.");
+            }
+            else if (cmd.includes("ara") || cmd.includes("bul")) {
+                const query = cmd.split("ara")[0] || cmd.split("bul")[0];
+                speak(query + " konusu üzerinde tarama yapıyorum.");
+                window.open(`https://www.google.com/search?q=${query}`, '_blank');
+            }
+            else if (cmd.includes("ayarlar") || cmd.includes("profili aç")) {
+                toggleModal();
+                speak("Profil düzenleme panelini açıyorum.");
+            }
+        }
+
+        function updateClock() {
+            document.getElementById('live-clock').innerText = new Date().toLocaleTimeString();
+        }
+
+        function logToTerminal(msg) {
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="opacity-40">></span> ${msg}`;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        startBtn.onclick = () => {
+            recognition.start();
+            speak(`J.A.R.V.I.S. çevrimiçi. Hoş geldiniz ${userProfile.name}.`);
+            startBtn.innerText = "AKTİF";
+            startBtn.disabled = true;
+        };
+    </script>
+</body>
+</html>
